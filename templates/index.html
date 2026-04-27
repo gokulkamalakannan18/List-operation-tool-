@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Advanced List Tool</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🚀 List Operations Tool</h1>
+
+<div class="input-area">
+
+<input type="text"
+id="itemInput"
+placeholder="Enter item...">
+
+<button onclick="addItem()">➕ Add</button>
+
+</div>
+
+<div class="buttons">
+
+<button onclick="removeItem()">❌ Remove</button>
+
+<button onclick="sortList()">🔤 Sort</button>
+
+<button onclick="clearList()">🗑 Clear</button>
+
+</div>
+
+<div class="search-box">
+
+<input type="text"
+id="searchInput"
+placeholder="🔍 Search item..."
+onkeyup="searchItem()">
+
+</div>
+
+<h3>Total Items: <span id="count">0</span></h3>
+
+<ul id="list"></ul>
+
+<p id="message"></p>
+
+</div>
+
+<script>
+
+function loadList() {
+
+fetch("/get")
+.then(res => res.json())
+.then(data => {
+
+let list = document.getElementById("list");
+list.innerHTML = "";
+
+data.forEach(item => {
+
+let li = document.createElement("li");
+li.textContent = item;
+
+list.appendChild(li);
+
+});
+
+document.getElementById("count").innerText = data.length;
+
+});
+
+}
+
+function addItem() {
+
+let item =
+document.getElementById("itemInput").value;
+
+fetch("/add", {
+
+method: "POST",
+headers: {
+"Content-Type":
+"application/x-www-form-urlencoded"
+},
+
+body: "item=" + item
+
+})
+.then(() => {
+
+showMessage("Item Added ✅");
+loadList();
+
+});
+
+}
+
+function removeItem() {
+
+let item =
+document.getElementById("itemInput").value;
+
+fetch("/remove", {
+
+method: "POST",
+headers: {
+"Content-Type":
+"application/x-www-form-urlencoded"
+},
+
+body: "item=" + item
+
+})
+.then(() => {
+
+showMessage("Item Removed ❌");
+loadList();
+
+});
+
+}
+
+function sortList() {
+
+fetch("/sort", { method: "POST" })
+.then(() => {
+
+showMessage("List Sorted 🔤");
+loadList();
+
+});
+
+}
+
+function clearList() {
+
+fetch("/clear", { method: "POST" })
+.then(() => {
+
+showMessage("List Cleared 🗑");
+loadList();
+
+});
+
+}
+
+function searchItem() {
+
+let input =
+document.getElementById("searchInput").value
+.toLowerCase();
+
+let items =
+document.querySelectorAll("#list li");
+
+items.forEach(li => {
+
+if (li.textContent
+.toLowerCase()
+.includes(input)) {
+
+li.style.display = "";
+
+} else {
+
+li.style.display = "none";
+
+}
+
+});
+
+}
+
+function showMessage(msg) {
+
+document.getElementById("message")
+.innerText = msg;
+
+setTimeout(() => {
+
+document.getElementById("message")
+.innerText = "";
+
+}, 2000);
+
+}
+
+loadList();
+
+</script>
+
+</body>
+
+</html>
